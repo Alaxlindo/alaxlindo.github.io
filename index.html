@@ -1,0 +1,49 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Amigo secreto</title>
+<meta name="claude:search" content="Sorteio de amigo secreto. Cada pessoa escolhe o nome, digita o código e abre um presente animado para ver quem tirou.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f4c3a;--fg:#fff8e7;--box:#d7263d;--rib:#ffc83d}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:500 18px Fredoka,system-ui,sans-serif;display:grid;place-items:center;padding:24px;text-align:center;overflow-x:hidden}
+main{width:100%;max-width:340px}h1{font-size:2.4rem;margin:0 0 20px}
+select,input,button{width:100%;font:inherit;padding:14px;margin:6px 0;border-radius:12px;border:0;background:#fff;color:#222}
+button{background:var(--rib);font-weight:700;cursor:pointer}
+.gift{position:relative;width:160px;height:150px;margin:60px auto 24px}
+.body,.lid{position:absolute;background:linear-gradient(90deg,var(--box) 42%,var(--rib) 42% 58%,var(--box) 58%);border-radius:8px}
+.body{left:8px;right:8px;bottom:0;height:110px}.lid{left:0;right:0;top:10px;height:36px;transition:.6s cubic-bezier(.3,1.6,.5,1);box-shadow:0 4px 0 #0003}
+.shake{animation:s .25s 5}@keyframes s{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+.open .lid{transform:translate(70px,-70px) rotate(35deg)}
+#name{font-size:3rem;font-weight:700;color:var(--rib);min-height:1.3em;transform:scale(0);transition:.5s cubic-bezier(.3,1.7,.5,1)}
+#name.show{transform:scale(1)}
+.c{position:fixed;top:-12px;width:9px;height:14px;animation:f linear forwards}@keyframes f{to{transform:translateY(110vh) rotate(720deg)}}
+#err{min-height:1.4em}[hidden]{display:none}
+#gosta{min-height:1.4em;font-size:1.25rem}
+.vip{background:radial-gradient(circle,#7b2ff7,#1a0536)}
+.vip::before{content:"";position:fixed;inset:-60vmax;background:repeating-conic-gradient(#ffc83d33 0 10deg,transparent 0 20deg);animation:r 12s linear infinite;pointer-events:none}@keyframes r{to{transform:rotate(360deg)}}
+.vip main{position:relative}.vip .gift{animation:p .6s infinite alternate}@keyframes p{to{scale:1.12}}
+#win{font-size:2.6rem;font-weight:700;color:#ffc83d;text-shadow:0 0 18px #ff4fa3;animation:p .4s infinite alternate}
+.e{position:fixed;font-size:30px;animation:b 1.4s ease-out forwards;pointer-events:none}@keyframes b{to{transform:translate(var(--x),var(--y)) rotate(360deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.vip::before,#win,.vip .gift{animation:none}}
+</style></head><body><main>
+<h1>Amigo secreto</h1>
+<div id="form"><select id="who" aria-label="Seu nome"><option value="">Quem é você?</option></select>
+<input id="code" inputmode="numeric" maxlength="4" placeholder="Seu código de 4 números" aria-label="Seu código">
+<button id="go">Abrir meu presente</button><div id="err" role="alert"></div></div>
+<div id="stage" hidden><div class="gift" id="gift"><div class="body"></div><div class="lid"></div></div>
+<div id="win" hidden></div><p id="lbl">Abrindo…</p><div id="name"></div><p id="gosta"></p><button id="back" hidden>Esconder</button></div></main><footer style="position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));font-size:14px;opacity:.8;pointer-events:none">Powered by Alax ✨</footer>
+<script>
+const D={"Alax": [207, 154, 103, 99, 14, 56, 152, 136, 70, 240, 113, 215, 116, 253, 56, 121], "Bianca": [62, 87, 5, 238, 249, 33, 14, 78, 244, 107, 199, 31, 34, 127, 46, 166, 245, 103, 87, 173, 178, 209, 174, 214, 63, 215, 63, 73, 168, 46, 78, 158], "Gabrielle": [74, 132, 244, 192, 8, 136, 76, 182, 157, 167, 56, 63, 8, 43, 132, 30, 172, 215, 109, 193, 51, 182, 104], "Yasmin": [17, 214, 191, 83, 24, 185, 213, 216, 4, 235, 180, 164, 135, 157, 143, 140, 246, 54, 1, 184, 47, 82], "Ailson": [67, 63, 101, 186, 188, 217, 246, 200, 12, 240, 17, 52, 175, 234, 135, 11, 54, 115, 180, 242, 104, 66, 226, 48, 143, 126], "Bruno": [214, 90, 62, 96, 197, 67, 163, 16, 28, 105, 180, 238, 135, 48, 53, 109, 183, 186, 137, 29, 76, 73, 78, 0], "Roberta": [186, 59, 49, 245, 84, 79, 139, 141, 18, 162, 36, 59, 177, 208, 65, 102, 214, 186, 235, 219, 185, 96, 221, 34, 25, 180, 237, 136], "Andr\u00e9a": [38, 182, 27, 55, 60, 114, 110, 221, 93, 7, 132, 229, 142, 184, 139, 144, 128, 74, 237, 39, 148, 83, 207], "Tricia": [232, 121, 161, 10, 228, 92, 219, 73, 15, 124, 12, 113, 220, 80, 10, 204, 221, 101, 200, 185, 33, 184], "Victor": [19, 82, 76, 70, 14, 160, 47, 121, 54, 244, 10, 234, 32, 162, 19, 121, 139, 5, 76, 1, 207, 1, 216], "Jorge": [82, 103, 68, 109, 180, 80, 95, 4, 164, 90, 195, 1, 55, 190, 189, 241], "Felipe": [222, 208, 213, 22, 241, 96, 38, 157, 146, 228, 136, 125, 85, 210, 42, 8, 208, 197, 7, 115, 247, 216, 204, 194], "Maria": [37, 94, 102, 63, 193, 200, 108, 162, 145, 3, 52, 77, 98, 186, 9, 184, 215, 33, 213, 18, 144, 145, 58, 29, 189, 191, 128, 149, 154], "Nicoly": [121, 246, 64, 103, 223, 65, 230, 24, 14, 39, 206, 221, 95, 152, 156, 63, 243, 39, 255, 168, 241], "Nicolas": [64, 177, 70, 90, 253, 19, 21, 212, 108, 146, 128, 250, 146, 57, 236, 151, 235], "Valeria": [213, 27, 69, 55, 199, 12, 181, 62, 102, 69, 64, 135, 136, 158, 96, 254, 156, 191, 205, 23, 14, 16, 227, 114, 99]},$=i=>document.getElementById(i);
+for(const n in D)$('who').add(new Option(n,n));
+function ks(s,n){let h=2166136261;for(const c of new TextEncoder().encode(s))h=Math.imul(h^c,16777619)>>>0;const o=[];for(let i=0;i<n;i++){h=(h^(h<<13))>>>0;h=(h^(h>>>17))>>>0;h=(h^(h<<5))>>>0;o.push(h&255)}return o}
+function chuva(){for(let i=0;i<70;i++){const c=document.createElement('i');c.className='c';c.style.cssText=`left:${Math.random()*100}%;background:${['#ffc83d','#d7263d','#fff','#5bd1a0'][i%4]};animation-duration:${2+Math.random()*2}s`;document.body.append(c);setTimeout(()=>c.remove(),4200)}}
+function boom(){const x=15+Math.random()*70,y=10+Math.random()*60;for(let i=0;i<18;i++){const e=document.createElement('span');e.className='e';e.textContent=['🎉','⭐','🍫','👑','💎','✨'][i%6];const a=i/18*6.283;e.style.cssText=`left:${x}%;top:${y}%;--x:${Math.cos(a)*140}px;--y:${Math.sin(a)*140}px`;document.body.append(e);setTimeout(()=>e.remove(),1500)}}
+function fanfarra(a){[523,659,784,1047,784,1047,1319].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+i*.14;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+(i==6?1:.2));o.connect(g).connect(a.destination);o.start(t);o.stop(t+1)})}
+$('go').onclick=()=>{const w=$('who').value;if(!w){$('err').textContent='Escolha seu nome.';return}
+const d=D[w],k=ks(w+$('code').value.trim(),d.length),t=new TextDecoder().decode(new Uint8Array(d.map((v,i)=>v^k[i])));
+if(!t.startsWith('OK:')){$('err').textContent='Código errado. Confira e tente de novo.';return}
+$('err').textContent='';$('form').hidden=true;$('stage').hidden=false;$('gift').className='gift shake';
+const vip=w==='Alax';let som;if(vip){document.body.className='vip';$('lbl').textContent='Espera… tem algo MUITO especial aqui';try{som=new AudioContext()}catch(e){}}
+setTimeout(()=>{const [quem,doce]=t.slice(3).split('|');$('gift').className='gift open';$('lbl').textContent=w+', você tirou';$('name').textContent=quem;$('name').className='show';$('gosta').textContent='🍫 Gosta de: '+doce;$('back').hidden=false;chuva();
+if(vip){$('win').hidden=false;$('win').textContent='🏆 SUPER PRÊMIO! 🏆';if(som)fanfarra(som);for(let i=0;i<10;i++)setTimeout(boom,i*450);for(let i=1;i<4;i++)setTimeout(chuva,i*1200)}},vip?3200:1300)};
+$('back').onclick=()=>location.reload();
+</script></body></html>
